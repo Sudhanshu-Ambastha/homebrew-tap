@@ -4,11 +4,11 @@ class JarCart < Formula
   license "MIT"
   on_macos do
     url "https://github.com/Sudhanshu-Ambastha/jar-cart/releases/download/v0.6.1/jar-cart-x86_64-macos.tar.gz"
-    sha256 "3d9ca0b6f73cd1b934f1b0f7fb346af447d4b49e5932cbf8ef8f2ed0c5e8b77b"
+    sha256 "205cb5439b26202e98a5964fe061cefc3091ea393953ff83a4ea7e7a709054fc"
   end
   on_linux do
     url "https://github.com/Sudhanshu-Ambastha/jar-cart/releases/download/v0.6.1/jar-cart-x86_64-linux.tar.gz"
-    sha256 "286d3b2e0600e059d0e82552c037ec183d2c33b1da5aa28acbd8639d566249d5"
+    sha256 "40ba46599add93799c4bc17e4b443dbe4b5fa1f424751817405ab95347fe8213"
   end
   def install
     bin.install "jar-cart"
