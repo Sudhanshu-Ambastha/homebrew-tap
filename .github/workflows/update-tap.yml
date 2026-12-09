@@ -19,20 +19,12 @@ jobs:
       - name: Extract Payload Data
         id: payload
         run: |
-          PROJECT_NAME="${{ github.event.client_payload.project_name }}"
-          if [ -z "$PROJECT_NAME" ]; then
-            PROJECT_NAME="jar-cart"
-          fi
-          echo "project_name=$PROJECT_NAME" >> $GITHUB_OUTPUT
-
-          TAG_REF="${{ github.event.client_payload.ref }}"
-          echo "tag_ref=$TAG_REF" >> $GITHUB_OUTPUT
-
-          VERSION="${TAG_REF#v}"
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-
-          echo "linux_sha256=${{ github.event.client_payload.linux_sha256 }}" >> $GITHUB_OUTPUT
-          echo "macos_sha256=${{ github.event.client_payload.macos_sha256 }}" >> $GITHUB_OUTPUT
+          chmod +x ./scripts/extract-payload.sh
+          ./scripts/extract-payload.sh \
+            "${{ github.event.client_payload.project_name }}" \
+            "${{ github.event.client_payload.ref }}" \
+            "${{ github.event.client_payload.linux_sha256 }}" \
+            "${{ github.event.client_payload.macos_sha256 }}"
 
       - name: Validate Payload and Script Existence
         run: |
