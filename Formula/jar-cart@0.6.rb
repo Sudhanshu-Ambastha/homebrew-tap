@@ -4,18 +4,18 @@ class JarCartAT06 < Formula
   homepage "https://github.com/Sudhanshu-Ambastha/jar-cart"
   license "MIT"
   on_macos do
-    url "https://github.com/Sudhanshu-Ambastha/jar-cart/releases/download/v0.6.1/jar-cart-x86_64-macos.tar.gz"
-    sha256 "5c6ef21be37561af150022837ab4e11272fe2eb611d51ef65e6b8705cce0b1b3"
+    url "https://github.com/Sudhanshu-Ambastha/jar-cart/releases/download/v0.6.2/jar-cart-x86_64-macos.tar.gz"
+    sha256 "684749170d0486e0f28efe6ab987b0694a80685549229d220c6c1af832084a24"
   end
   on_linux do
-    url "https://github.com/Sudhanshu-Ambastha/jar-cart/releases/download/v0.6.1/jar-cart-x86_64-linux.tar.gz"
-    sha256 "4c2a6d484c0e790f6232390888790ab2944753fa06de6c8ee15062fad01df866"
+    url "https://github.com/Sudhanshu-Ambastha/jar-cart/releases/download/v0.6.2/jar-cart-x86_64-linux.tar.gz"
+    sha256 "4715233415e73e0d63ccf7e314aee6ee114531c386016fd02950738206403e9d"
   end
   def install
     bin.install "jar-cart"
     bin.install_symlink bin/"jar-cart" => "jc"
   end
   test do
-    assert_match "jar-cart v0.6.1", shell_output("#{bin}/jar-cart --version")
+    assert_match "jar-cart v0.6.2", shell_output("#{bin}/jar-cart --version")
   end
 end
