@@ -13,9 +13,10 @@ class JarCartAT04 < Formula
   end
   def install
     bin.install "jar-cart"
-    bin.install_symlink bin/"jar-cart" => "jc"
+    bin.install_symlink bin/"jar-cart" => "jcr"
   end
   test do
     assert_match "jar-cart v0.4.0", shell_output("#{bin}/jar-cart --version")
+    assert_match "jar-cart v0.4.0", shell_output("#{bin}/jcr --version")
   end
 end

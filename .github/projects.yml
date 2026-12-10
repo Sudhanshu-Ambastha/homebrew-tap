@@ -1,0 +1,4 @@
+projects:
+  - name: jar-cart
+    event: update-jar-cart
+    script: ./scripts/update-jar-cart-formulas.sh

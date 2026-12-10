@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -euo pipefail
 
 project_name="${1:-jar-cart}"

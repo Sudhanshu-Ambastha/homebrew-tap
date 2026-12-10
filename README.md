@@ -7,7 +7,7 @@ Personal Homebrew tap for software by [Sudhanshu Ambastha](https://github.com/Su
 Add this tap once:
 
 ```bash
-brew tap sudhanshu-ambastha/tap
+brew tap Sudhanshu-Ambastha/tap
 ```
 
 ## Installing
@@ -20,7 +20,7 @@ Lightning-fast, no-build Java build orchestrator — fetch, cache, and run Java 
 brew install jar-cart
 ```
 
-This installs both the `jar-cart` command and its shorthand alias `jc`.
+This installs both the `jar-cart` command and its shorthand alias `jcr`.
 
 - Repo: [Sudhanshu-Ambastha/jar-cart](https://github.com/Sudhanshu-Ambastha/jar-cart)
 - Docs & usage: see the [jar-cart README](https://github.com/Sudhanshu-Ambastha/jar-cart#readme)
@@ -29,7 +29,7 @@ This installs both the `jar-cart` command and its shorthand alias `jc`.
 
 ```bash
 brew uninstall jar-cart
-brew untap sudhanshu-ambastha/tap
+brew untap Sudhanshu-Ambastha/tap
 ```
 
 ## Issues

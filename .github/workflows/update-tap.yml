@@ -1,4 +1,4 @@
-name: Update Homebrew Formulas
+name: Update Homebrew Tap
 
 on:
   repository_dispatch:
@@ -6,18 +6,29 @@ on:
 
 permissions:
   contents: write
+  actions: read
+
+concurrency:
+  group: homebrew-tap-${{ github.ref }}
+  cancel-in-progress: false
+  queue: max
 
 jobs:
-  update-formulas:
+  validate:
     runs-on: ubuntu-latest
+    outputs:
+      project_name: ${{ steps.payload.outputs.project_name }}
+      tag_ref: ${{ steps.payload.outputs.tag_ref }}
+      linux_sha256: ${{ steps.payload.outputs.linux_sha256 }}
+      macos_sha256: ${{ steps.payload.outputs.macos_sha256 }}
     steps:
       - name: Checkout Homebrew Tap Repository
         uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
 
       - name: Extract Payload Data
         id: payload
+        env:
+          PROJECTS_CONFIG: .github/projects.yml
         run: |
           chmod +x ./scripts/extract-payload.sh
           ./scripts/extract-payload.sh \
@@ -26,7 +37,9 @@ jobs:
             "${{ github.event.client_payload.linux_sha256 }}" \
             "${{ github.event.client_payload.macos_sha256 }}"
 
-      - name: Validate Payload and Script Existence
+      - name: Validate Payload Against Projects Config
+        env:
+          PROJECTS_CONFIG: .github/projects.yml
         run: |
           chmod +x ./scripts/validate-release.sh
           ./scripts/validate-release.sh \
@@ -35,23 +48,61 @@ jobs:
             "${{ steps.payload.outputs.linux_sha256 }}" \
             "${{ steps.payload.outputs.macos_sha256 }}"
 
-      - name: Run Formula Generation Script
+  generate:
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Homebrew Tap Repository
+        uses: actions/checkout@v4
+
+      - name: Run Project Formula Script from projects.yml
+        env:
+          PROJECTS_CONFIG: .github/projects.yml
         run: |
-          PROJECT_NAME="${{ steps.payload.outputs.project_name }}"
-          SCRIPT_PATH="./scripts/update-${PROJECT_NAME}-formulas.sh"
+          chmod +x ./scripts/run-project-script.sh
+          ./scripts/run-project-script.sh \
+            "${{ needs.validate.outputs.project_name }}" \
+            "${{ needs.validate.outputs.tag_ref }}" \
+            "${{ needs.validate.outputs.linux_sha256 }}" \
+            "${{ needs.validate.outputs.macos_sha256 }}"
 
-          chmod +x "$SCRIPT_PATH"
-          "$SCRIPT_PATH" \
-            "${{ steps.payload.outputs.tag_ref }}" \
-            "${{ steps.payload.outputs.linux_sha256 }}" \
-            "${{ steps.payload.outputs.macos_sha256 }}"
+      - name: Upload Generated Formulas
+        uses: actions/upload-artifact@v4
+        with:
+          name: formulas-${{ needs.validate.outputs.project_name }}
+          path: Formula/*.rb
+          retention-days: 1
 
-      - name: Run Git Commit and Push Script
+  commit-and-push:
+    needs: [validate, generate]
+    if: |
+      always() &&
+      needs.validate.result == 'success' &&
+      !contains(needs.*.result, 'failure') &&
+      !contains(needs.*.result, 'cancelled')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Homebrew Tap Repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          fetch-depth: 0
+
+      - name: Download Generated Formula Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: ./staged-formulas
+          merge-multiple: true
+
+      - name: Smart Commit and Push (Direct or Batched)
+        env:
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          REPO: ${{ github.repository }}
+          WORKFLOW_FILE: update-tap.yml
+          CURRENT_RUN_ID: ${{ github.run_id }}
+          PROJECTS_CONFIG: .github/projects.yml
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-
-          chmod +x ./scripts/git-commit-push.sh
-          ./scripts/git-commit-push.sh \
-            "${{ steps.payload.outputs.project_name }}" \
-            "${{ steps.payload.outputs.tag_ref }}"
+          chmod +x ./scripts/smart-commit-push.sh
+          ./scripts/smart-commit-push.sh \
+            "${{ needs.validate.outputs.project_name }}" \
+            "${{ needs.validate.outputs.tag_ref }}"
